@@ -1,0 +1,12 @@
+🚽 Test case: issue #400 review -- a bare struct-access statement must go
+🚽 through full evaluation, so a null pointer read reports the runtime
+🚽 diagnostic instead of silently proceeding past it.
+gang Inner { rizz v; };
+gang Outer { gang Inner *p; };
+
+skibidi main {
+    gang Outer ss[1];
+    ss[0].p.v;
+    yapping("unreachable");
+    bussin 0;
+}

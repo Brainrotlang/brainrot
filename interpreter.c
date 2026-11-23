@@ -411,7 +411,17 @@ static void interpreter_accept_or_execute_call(ASTNode *node, Visitor *self)
         interpreter_execute_call_statement(node);
     }
     else if (interpreter_is_expression_statement(node) &&
-             !ast_accept_evaluates_expression(node))
+             /* A standalone member access must be evaluated in full, even when
+              * its object is an array access or an increment: ast_accept()
+              * walks the object (running the index a first time via
+              * interpreter_visit_array_access) but never evaluates the member
+              * read itself, so the statement path would both evaluate a
+              * side-effecting index twice and skip the runtime checks (e.g.
+              * the null-pointer diagnostic) that only evaluate_expression()
+              * performs (#400). The declaration/assignment pre-visit still
+              * consults ast_accept_evaluates_expression() on its own. */
+             (node->type == NODE_STRUCT_ACCESS ||
+              !ast_accept_evaluates_expression(node)))
     {
         evaluate_expression(node);
     }

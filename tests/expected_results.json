@@ -478,6 +478,7 @@
     "wide_integer_float_loads": "5000000000 6000000000\n5000000000 6000000000\n10000000000 10000000000 2\n5000000002.5 5000000000 4\n5000000000 6000000000 2\n5000000000 5000000002 5000000002",
     "format_percent_escape": "100%\nvalue 5 and %\n50% of 100\na%b%c\n%start\nend%\nno-newline 100%\nyapto 100%\nyapto 9 and %\n",
     "format_percent_escape_baka": "err 100% err%",
-    "struct_subscript_single_eval": "store: 1\nint read: 1 x=5\ndouble read: 1 d=5.0\nassign expr: 1 e=7.0 v=7\nfloat/double store: 2\nfloat/double read: 2 1.5 2.5\ncall arg: 1 twice=7\nprint arg: 7\nprint arg count: 1\ncondition: 1\nbare statement: 1\npost-increment: i=1 v0=11 v1=0\npost-increment read: i=1 y=11\nelement 1: calls=2 v0=11 v1=22 z=22\narray field: calls=2 pv=33\nnested field: calls=2 ml=44\npointer read: calls=1 pr=22\npointer store: calls=2 v1=55\narray read: 1",
-    "struct_subscript_undefined_array_fail": "Error: Variable 'nosuch' is not defined at line 13"
+    "struct_subscript_single_eval": "store: 1\nint read: 1 x=5\ndouble read: 1 d=5.0\nassign expr: 1 e=7.0 v=7\nfloat/double store: 2\nfloat/double read: 2 1.5 2.5\ncall arg: 1 twice=7\nprint arg: 7\nprint arg count: 1\ncondition: 1\nbare statement: 1\npost-increment: i=1 v0=11 v1=0\npost-increment read: i=1 y=11\nelement 1: calls=2 v0=11 v1=22 z=22\narray field: calls=2 pv=33\nnested field: calls=2 ml=44\npointer read: calls=1 pr=22\npointer store: calls=2 v1=55\narray read: 1\nbare post-increment statement: j=1",
+    "struct_subscript_undefined_array_fail": "Error: Variable 'nosuch' is not defined at line 13",
+    "struct_access_null_deref_bare_statement_fail": "unreachable\nStderr:\nError: Null pointer dereference in struct member access at line 12"
 }

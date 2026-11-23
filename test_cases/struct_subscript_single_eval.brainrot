@@ -129,5 +129,14 @@ skibidi main {
     rizz arr[2] = {0, 0};
     gigachad f2 = arr[idx(&c)];
     yapping("array read: %d", c);
+
+    🚽 A bare struct-access statement whose index has a side effect runs the
+    🚽 index exactly once (#400 review: the old statement path walked the
+    🚽 object via ast_accept, incrementing i, and the array evaluator
+    🚽 incremented it again).
+    rizz j = 0;
+    ss[j++].v;
+    yapping("bare post-increment statement: j=%d", j);
+
     bussin 0;
 }
