@@ -570,6 +570,22 @@ static StructField *static_struct_field(ASTNode *node)
     return find_struct_field(parent, node->data.struct_access.member_name);
 }
 
+static StructField *declared_struct_field(ASTNode *node);
+
+/* A storage walk evaluates array indices. Prefer the declaration for every
+   type probe so ss[f()].v calls f only on the actual load or store. Keep
+   the storage fallback for object shapes the declaration walk cannot type. */
+static StructField *field_for_type_query(ASTNode *node)
+{
+    StructField *fld = declared_struct_field(node);
+    if (fld)
+        return fld;
+
+    StructDef *def = NULL;
+    void *base = NULL;
+    return resolve_struct_access(node, &def, &base, &fld, false) ? fld : NULL;
+}
+
 ASTNode *create_struct_access_node(ASTNode *object, String member)
 {
     ASTNode *node = ARENA_ALLOC_ASTNODE();
@@ -2834,12 +2850,8 @@ static bool resolve_array_access_element(ASTNode *node, ArrayAccessElement *out)
 
     if (node->data.array.base)
     {
-        StructDef *def = NULL;
-        void *base = NULL;
-        StructField *fld = NULL;
-        if (!resolve_struct_access(node->data.array.base, &def, &base, &fld,
-                                   false) ||
-            !fld->desc.is_array)
+        StructField *fld = field_for_type_query(node->data.array.base);
+        if (!fld || !fld->desc.is_array)
             return false;
         out->type = fld->desc.type;
         out->pointer_level = fld->desc.pointer_level;
@@ -2992,16 +3004,9 @@ int get_expression_pointer_level(ASTNode *node)
         }
     case NODE_STRUCT_ACCESS:
     {
-        StructDef *def = NULL;
-        void *base = NULL;
-        StructField *fld = NULL;
-        if (!resolve_struct_access(node, &def, &base, &fld, false))
-        {
-            /* Declared types answer a call base; nothing here may run it. */
-            fld = static_struct_field(node);
-            if (!fld)
-                return node->pointer_level;
-        }
+        StructField *fld = field_for_type_query(node);
+        if (!fld)
+            return node->pointer_level;
         return fld->desc.pointer_level;
     }
     default:
@@ -3182,16 +3187,9 @@ VarType get_expression_type(ASTNode *node)
     }
     case NODE_STRUCT_ACCESS:
     {
-        StructDef *def = NULL;
-        void *base = NULL;
-        StructField *fld = NULL;
-        if (!resolve_struct_access(node, &def, &base, &fld, false))
-        {
-            /* Declared types answer a call base; nothing here may run it. */
-            fld = static_struct_field(node);
-            if (!fld)
-                return node->var_type;
-        }
+        StructField *fld = field_for_type_query(node);
+        if (!fld)
+            return node->var_type;
         return fld->desc.type;
     }
     default:
@@ -3268,14 +3266,7 @@ bool expression_is_long(ASTNode *node)
     }
     case NODE_STRUCT_ACCESS:
     {
-        StructDef *def = NULL;
-        void *base = NULL;
-        StructField *fld = NULL;
-        if (resolve_struct_access(node, &def, &base, &fld, false))
-            return fld->desc.type == VAR_INT &&
-                   (fld->desc.modifiers.is_long ||
-                    fld->desc.modifiers.is_long_long);
-        fld = static_struct_field(node);
+        StructField *fld = field_for_type_query(node);
         return fld != NULL && fld->desc.type == VAR_INT &&
                (fld->desc.modifiers.is_long ||
                 fld->desc.modifiers.is_long_long);
@@ -3350,11 +3341,7 @@ static bool static_value_descriptor(ASTNode *node, VarType *type,
     {
         /* An array field (`s.arr`) reports its element's descriptor, which
            is what `s.arr[i]` above asks for. */
-        StructDef *def = NULL;
-        void *base = NULL;
-        StructField *fld = NULL;
-        if (!resolve_struct_access(node, &def, &base, &fld, false))
-            fld = static_struct_field(node);
+        StructField *fld = field_for_type_query(node);
         if (fld == NULL)
             return false;
         *type = fld->desc.type;
@@ -3553,20 +3540,7 @@ static StructDef *get_struct_def_for_expression(ASTNode *expr)
     }
     case NODE_STRUCT_ACCESS:
     {
-        StructDef *def = NULL;
-        void *base = NULL;
-        StructField *fld = NULL;
-        if (!resolve_struct_access(expr, &def, &base, &fld, false))
-        {
-            /* The sixth site, and the one that needs a LAYOUT rather than a
-               VarType. Once infer_runtime_expression_type_noeval() learned
-               to report VAR_STRUCT for `f().inner`, handle_sizeof()'s
-               "type is not statically known" gate started passing -- and
-               then failed here instead with "Invalid type in sizeof",
-               because the storage walk still found nothing to take a
-               definition from. Declared types have it. */
-            fld = static_struct_field(expr);
-        }
+        StructField *fld = field_for_type_query(expr);
         if (fld && fld->desc.type == VAR_STRUCT && fld->desc.struct_name.data)
             return get_struct_def(fld->desc.struct_name);
         return NULL;
@@ -3738,19 +3712,9 @@ static VarType infer_runtime_expression_type_noeval(ASTNode *expr)
     }
     case NODE_STRUCT_ACCESS:
     {
-        StructDef *def = NULL;
-        void *base = NULL;
-        StructField *fld = NULL;
-        if (!resolve_struct_access(expr, &def, &base, &fld, false))
-        {
-            /* Declared types answer a call base. This function exists
-               specifically to type an expression WITHOUT evaluating it --
-               maxxing()'s operand is never run -- so a static answer is the
-               only kind allowed here, and it is available. */
-            fld = static_struct_field(expr);
-            if (!fld)
-                return NONE;
-        }
+        StructField *fld = field_for_type_query(expr);
+        if (!fld)
+            return NONE;
         return fld->desc.type;
     }
     default:
@@ -4391,9 +4355,12 @@ static StructField *declared_struct_field(ASTNode *node)
     {
         parent = get_struct_def_for_expression(obj);
     }
-    else if (obj && obj->type == NODE_STRUCT_ACCESS)
+    else if (obj && (obj->type == NODE_STRUCT_ACCESS ||
+                     (obj->type == NODE_ARRAY_ACCESS && obj->data.array.base)))
     {
-        StructField *outer = declared_struct_field(obj);
+        ASTNode *field =
+            obj->type == NODE_ARRAY_ACCESS ? obj->data.array.base : obj;
+        StructField *outer = declared_struct_field(field);
         if (outer && outer->desc.type == VAR_STRUCT &&
             outer->desc.struct_name.data)
             parent = get_struct_def(outer->desc.struct_name);
@@ -4454,18 +4421,7 @@ TypeModifiers get_expression_modifiers(ASTNode *node)
     }
     case NODE_STRUCT_ACCESS:
     {
-        /* Declared types first, for the same reason: `ss[idx()].v = 5`
-           must not call idx() once more to learn v's width. The runtime
-           resolution is only a fallback for a field the static walk
-           cannot name. */
-        StructField *fld = declared_struct_field(node);
-        if (!fld)
-        {
-            StructDef *def = NULL;
-            void *base = NULL;
-            if (!resolve_struct_access(node, &def, &base, &fld, false))
-                fld = NULL;
-        }
+        StructField *fld = field_for_type_query(node);
         return fld ? fld->desc.modifiers : node->modifiers;
     }
     case NODE_UNARY_OPERATION:
@@ -7512,20 +7468,9 @@ bool is_expression(ASTNode *node, VarType type)
     }
     case NODE_STRUCT_ACCESS:
     {
-        StructDef *def = NULL;
-        void *base = NULL;
-        StructField *fld = NULL;
-        if (!resolve_struct_access(node, &def, &base, &fld, false))
-        {
-            /* A call base has no storage to walk, and this probe must not
-               run the call to make some. Declared types answer it. Without
-               this the field reported no type at all and
-               ast_expr_to_stdrot_value() fell through to STDROT_INT, so a
-               chad field printed with %f came out as an integer. */
-            fld = static_struct_field(node);
-            if (!fld)
-                return false;
-        }
+        StructField *fld = field_for_type_query(node);
+        if (!fld)
+            return false;
         return fld->desc.type == type;
     }
     default:
@@ -7633,7 +7578,7 @@ static AssignedSlot execute_assignment_slot(ASTNode *node)
     /* NODE_STRUCT_ACCESS targets (including chains, e.g. a.b.c) already have
        target_type/target_pointer_level resolved correctly above via
        get_expression_type()/get_expression_pointer_level(), which both
-       route through resolve_struct_access(). */
+       query the field declaration before resolving storage. */
     else
     {
         /* The store width comes from the target's declaration -- the
@@ -7745,6 +7690,9 @@ bool ast_accept_evaluates_expression(const ASTNode *node)
     }
     switch (node->type)
     {
+    case NODE_STRUCT_ACCESS:
+        /* ast_accept visits the object, including any array subscript. */
+        return ast_accept_evaluates_expression(node->data.struct_access.object);
     case NODE_ARRAY_ACCESS: /* interpreter_visit_array_access */
     case NODE_ASSIGNMENT:   /* interpreter_visit_assignment performs
                                the write */

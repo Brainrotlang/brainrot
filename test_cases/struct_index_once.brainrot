@@ -1,0 +1,27 @@
+rizz idx(rizz *c) {
+    *c = *c + 1;
+    bussin 0;
+}
+gang S { rizz v; };
+gang Nested { rizz value; };
+gang Outer { gang Nested b[2]; };
+skibidi main {
+    rizz c = 0;
+    gang S ss[2];
+    ss[idx(&c)].v = 5;
+    rizz stored = c;
+    rizz x = ss[idx(&c)].v;
+    rizz read = c;
+    gigachad d = ss[idx(&c)].v;
+    rizz converted = c;
+    gigachad e = (ss[idx(&c)].v = 7);
+    rizz assigned = c;
+    gang Outer a[2];
+    c = 0;
+    a[idx(&c)].b[idx(&c)].value = 9;
+    rizz nested_stored = c;
+    c = 0;
+    rizz nested = a[idx(&c)].b[idx(&c)].value;
+    yapping("%d %d %d %d %d %.1f %.1f %d %d %d", stored, read, converted, assigned, x, d, e, nested_stored, nested, c);
+    bussin 0;
+}
