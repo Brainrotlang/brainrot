@@ -1,0 +1,10 @@
+🚽 Test case: two fields with the same name but different types, not next to each other
+gang Point {
+    rizz x;
+    rizz y;
+    chad x[2];
+};
+
+skibidi main {
+    bussin 0;
+}

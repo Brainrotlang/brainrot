@@ -1,0 +1,12 @@
+🚽 Test case: reading a field that doesn't exist
+gang Point {
+    rizz x;
+    rizz y;
+};
+
+skibidi main {
+    gang Point p;
+    p.x = 1;
+    yapping("%d", p.z);
+    bussin 0;
+}

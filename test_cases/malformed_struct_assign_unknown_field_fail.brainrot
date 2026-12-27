@@ -1,0 +1,11 @@
+🚽 Test case: assigning to a field that doesn't exist
+gang Point {
+    rizz x;
+    rizz y;
+};
+
+skibidi main {
+    gang Point p;
+    p.z = 1;
+    bussin 0;
+}

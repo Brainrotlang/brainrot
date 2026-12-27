@@ -1,0 +1,15 @@
+🚽 Test case: a field that doesn't exist in a nested struct
+gang Point {
+    rizz x;
+    rizz y;
+};
+
+gang Line {
+    gang Point start;
+};
+
+skibidi main {
+    gang Line l;
+    l.start.z = 1;
+    bussin 0;
+}

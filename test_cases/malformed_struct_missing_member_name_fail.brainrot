@@ -1,0 +1,11 @@
+🚽 Test case: a dot without a field name
+gang Point {
+    rizz x;
+    rizz y;
+};
+
+skibidi main {
+    gang Point p;
+    p. = 1;
+    bussin 0;
+}

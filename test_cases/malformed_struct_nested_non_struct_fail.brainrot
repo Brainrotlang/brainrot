@@ -1,0 +1,11 @@
+🚽 Test case: member access on a field that is not a struct
+gang Point {
+    rizz x;
+    rizz y;
+};
+
+skibidi main {
+    gang Point p;
+    p.x.y = 1;
+    bussin 0;
+}
