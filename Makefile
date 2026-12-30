@@ -768,3 +768,18 @@ help: ## Show this help for n00bs (the list of developer-facing targets).
 	@echo "  CFLAGS  = $(CFLAGS)"
 	@echo "  LDFLAGS = $(LDFLAGS)"
 	@echo "  TARGET  = $(TARGET)"
+
+# Coverage reporting for the parser (lang.y/lang.l), semantic analyzer,
+# interpreter, and supporting code paths. Builds with gcov instrumentation,
+# runs the full test suite, then prints per-file line/branch coverage and
+# leaves .gcov reports in the repository root.
+.PHONY: coverage
+coverage: CFLAGS += --coverage -O0
+coverage: SO_CFLAGS += --coverage -O0
+coverage: SO_LDFLAGS += --coverage
+coverage: LDFLAGS += --coverage
+coverage: clean test ## Run tests with coverage and report parser/semantic/interpreter coverage
+	@command -v gcov >/dev/null 2>&1 || { echo "gcov is required for coverage reporting"; exit 1; }
+	@echo "Coverage summary (parser, lexer, semantic analyzer, interpreter):"
+	@gcov -b *.gcno 2>/dev/null | grep -E "^(File|Lines executed|Branches executed)" || true
+	@echo "Detailed .gcov reports written to the repository root."
