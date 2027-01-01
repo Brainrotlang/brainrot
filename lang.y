@@ -266,6 +266,25 @@ static String make_anonymous_typedef_name(String alias_name)
     return hidden;
 }
 
+/* Two fields of one struct/union can't share a name: member access finds the
+   first one, so the second would take up space but never be reachable. Uses
+   the same delayed-error mechanism as the other checks in struct_field. */
+static void reject_duplicate_field(Parameter *fields, Parameter *added)
+{
+    for (Parameter *f = fields; f; f = f->next)
+    {
+        if (strcmp(f->name.data, added->name.data) == 0)
+        {
+            char msg[MAX_BUFFER_LEN];
+            snprintf(msg, sizeof(msg), "Duplicate struct/union field '%s'",
+                     added->name.data);
+            yyerror_current_line(msg);
+            struct_def_had_error = true;
+            return;
+        }
+    }
+}
+
 static StructField *build_struct_fields_from_params(Parameter *params)
 {
     StructField *fields = NULL;
@@ -412,7 +431,7 @@ static void register_anonymous_aggregate_typedef(String alias_name,
 %token SLORP
 %token DOT
 
-%destructor { SAFE_FREE($$.data); } IDENTIFIER STRING_LITERAL TYPE_NAME
+%destructor { SAFE_FREE($$.data); } IDENTIFIER STRING_LITERAL TYPE_NAME name_token
 %destructor { SAFE_FREE($$.name); } declarator
 
 %type <node>  struct_def struct_access
@@ -727,6 +746,7 @@ struct_field_list
         { $$ = $1; }
     | struct_field_list struct_field
         {
+            reject_duplicate_field($1, $2);
             /* append $2 to the end of $1 */
             Parameter *tail = $1;
             while (tail->next) tail = tail->next;
@@ -2365,6 +2385,9 @@ void cleanup() {
     free_static_variable_map();
 
     free_struct_registry();
+
+    // Still set if a syntax error ended the parse inside a struct/union
+    SAFE_FREE(current_struct_def_name.data);
 
     free_type_alias_registry();
 

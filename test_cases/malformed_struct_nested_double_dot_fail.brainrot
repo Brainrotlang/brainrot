@@ -1,0 +1,11 @@
+🚽 Test case: two dots in a row
+gang Point {
+    rizz x;
+    rizz y;
+};
+
+skibidi main {
+    gang Point p;
+    p..x = 1;
+    bussin 0;
+}

@@ -477,5 +477,22 @@
     "wide_integer_float": "5000000000 5000000000\n-5000000000 -5000000000\n10000000000 10000000000\n-10000000000 -10000000000\n5000000000.5 -4999999999.5\n2500000000.0 5000000002.0\n1 1 1 1\n5000000003 -10000000000\n5000000000 5000000000\n-5000000000 5000000000\n2 2147483650 4294967298\n-9223372036854775808 -9223372036854775808\n4611686568183201792 4611686568183201792 4611686568183201792\n3000000000.5 3000000000.5\n5000000002.5",
     "wide_integer_float_loads": "5000000000 6000000000\n5000000000 6000000000\n10000000000 10000000000 2\n5000000002.5 5000000000 4\n5000000000 6000000000 2\n5000000000 5000000002 5000000002",
     "format_percent_escape": "100%\nvalue 5 and %\n50% of 100\na%b%c\n%start\nend%\nno-newline 100%\nyapto 100%\nyapto 9 and %\n",
-    "format_percent_escape_baka": "err 100% err%"
+    "format_percent_escape_baka": "err 100% err%",
+    "malformed_struct_assign_unknown_field_fail": "Error: Struct 'Point' has no member 'z' at line 9",
+    "malformed_struct_duplicate_field_fail": "Error: Duplicate struct/union field 'x' at line 5\nParsing failed",
+    "malformed_struct_field_initializer_fail": "Error: syntax error, unexpected EQUALS, expecting SEMICOLON or LBRACKET at line 2\nParsing failed",
+    "malformed_struct_missing_field_name_fail": "Error: syntax error, unexpected SEMICOLON, expecting TIMES or IDENTIFIER at line 2\nParsing failed",
+    "malformed_struct_missing_field_semicolon_fail": "Error: syntax error, unexpected RIZZ, expecting SEMICOLON or LBRACKET at line 3\nParsing failed",
+    "malformed_struct_missing_field_type_fail": "Error: syntax error, unexpected IDENTIFIER at line 2\nParsing failed",
+    "malformed_struct_missing_lbrace_fail": "Error: syntax error, unexpected RIZZ, expecting TIMES or IDENTIFIER at line 2\nParsing failed",
+    "malformed_struct_missing_member_name_fail": "Error: syntax error, unexpected EQUALS, expecting IDENTIFIER at line 8\nParsing failed",
+    "malformed_struct_missing_rbrace_fail": "Error: syntax error, unexpected MAIN, expecting TIMES or IDENTIFIER at line 5\nParsing failed",
+    "malformed_struct_missing_semicolon_fail": "Error: syntax error, unexpected SKIBIDI, expecting SEMICOLON at line 5\nParsing failed",
+    "malformed_struct_nested_double_dot_fail": "Error: syntax error, unexpected DOT, expecting IDENTIFIER at line 8\nParsing failed",
+    "malformed_struct_nested_non_struct_fail": "Error: Member access on non-struct/union value at line 9",
+    "malformed_struct_nested_unknown_field_fail": "Error: Struct 'Point' has no member 'z' at line 13",
+    "malformed_struct_no_fields_fail": "Error: syntax error, unexpected RBRACE at line 2\nParsing failed",
+    "malformed_struct_read_unknown_field_fail": "Error: Struct 'Point' has no member 'z' at line 10",
+    "malformed_struct_unexpected_eof_fail": "Error: syntax error, unexpected end of file at line 3\nParsing failed",
+    "malformed_union_duplicate_field_fail": "Error: Duplicate struct/union field 'x' at line 4\nParsing failed"
 }

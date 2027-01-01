@@ -1,0 +1,9 @@
+🚽 Test case: no semicolon between two fields
+gang Point {
+    rizz x
+    rizz y;
+};
+
+skibidi main {
+    bussin 0;
+}
